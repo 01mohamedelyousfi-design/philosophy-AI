@@ -28,10 +28,11 @@ npm install
 Copy-Item .dev.vars.example .dev.vars
 # .dev.vars:  OPENROUTER_API_KEY=sk-or-v1-...
 
-# Option A — Vite only (SPA on :5173, proxies /api to a local wrangler):
-npm run dev
+# Option A — hot-reload SPA + Functions (two terminals):
+npm run dev:api    # terminal 1: wrangler serves /api/* on :8788
+npm run dev        # terminal 2: Vite SPA on :5173, proxies /api → :8788
 
-# Option B — one command, SPA + Functions on :8788 (recommended):
+# Option B — one command, built SPA + Functions on :8788 (recommended):
 npm run dev:full
 ```
 
