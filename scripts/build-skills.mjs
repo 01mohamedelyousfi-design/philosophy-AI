@@ -14,7 +14,7 @@
 //
 // All file I/O is explicit UTF-8 so Arabic survives Windows tooling.
 
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,6 +64,23 @@ function buildSkill(id) {
   };
 }
 
+// A stable "generated at" timestamp derived from the newest source mtime, so
+// the committed registry only changes when skill content actually changes
+// (rather than churning on every rebuild).
+function computeGeneratedAt() {
+  let latest = 0;
+  const visit = (path) => {
+    const stat = statSync(path);
+    if (stat.isDirectory()) {
+      for (const name of readdirSync(path)) visit(join(path, name));
+    } else {
+      latest = Math.max(latest, stat.mtimeMs);
+    }
+  };
+  visit(skillsDir);
+  return new Date(latest).toISOString();
+}
+
 function buildAll() {
   const ids = listSkillIds();
   const skills = ids.map(buildSkill);
@@ -87,7 +104,7 @@ function buildAll() {
     }
   }
 
-  const generatedAt = new Date().toISOString();
+  const generatedAt = computeGeneratedAt();
 
   const full = {
     generatedAt,
