@@ -12,6 +12,10 @@ interface ChatPaneProps {
   onCopy: (text: string) => void;
   onRetry: (messageId: string) => void;
   onExample: (text: string) => void;
+  /** When true, only the quick-prompt tiles are rendered (used inside the
+   *  empty-state hero in App). The welcome hero is shown when this is
+   *  false AND messages is empty. */
+  embedded?: boolean;
 }
 
 const EXAMPLES = [
@@ -20,6 +24,24 @@ const EXAMPLES = [
   { label: strings.exampleLabelAflatoon, text: strings.exampleAflatoon },
   { label: strings.exampleLabelTawjih, text: strings.exampleTawjih },
 ];
+
+function QuickPrompts({ onExample }: { onExample: (text: string) => void }) {
+  return (
+    <div className="quick-prompts">
+      {EXAMPLES.map((example) => (
+        <button
+          key={example.label}
+          type="button"
+          className="quick-prompt"
+          onClick={() => onExample(example.text)}
+        >
+          <span className="quick-prompt__label">{example.label}</span>
+          <span className="quick-prompt__text">{example.text}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function WelcomeHero({ onExample }: { onExample: (text: string) => void }) {
   return (
@@ -44,7 +66,31 @@ function WelcomeHero({ onExample }: { onExample: (text: string) => void }) {
   );
 }
 
-export function ChatPane({ messages, streaming, onCopy, onRetry, onExample }: ChatPaneProps) {
+export function ChatPane({ messages, streaming, onCopy, onRetry, onExample, embedded }: ChatPaneProps) {
+  if (embedded) {
+    if (messages.length === 0) {
+      return (
+        <div className="chat-pane chat-pane--embedded" dir="rtl" lang="ar">
+          <QuickPrompts onExample={onExample} />
+        </div>
+      );
+    }
+    return (
+      <div className="chat-pane chat-pane--embedded" dir="rtl" lang="ar">
+        {messages.map((message) => (
+          <MessageBubble
+            key={message.id}
+            message={message}
+            modeName={getSkillName(message.modeId)}
+            streaming={streaming && message.pending}
+            onCopy={onCopy}
+            onRetry={onRetry}
+          />
+        ))}
+      </div>
+    );
+  }
+
   if (messages.length === 0) {
     return <WelcomeHero onExample={onExample} />;
   }

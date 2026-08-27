@@ -1,3 +1,5 @@
+/* Bottom error banner — dark surface, danger accent. */
+
 .error-banner {
   position: fixed;
   inset-inline: 0;
@@ -8,9 +10,19 @@
   gap: 12px;
   background: var(--danger-bg);
   color: var(--ink);
-  border-top: 2px solid var(--danger);
-  padding: 10px 18px;
+  border-top: 1px solid var(--danger);
+  padding: 12px 20px;
   z-index: 60;
+  animation: error-rise 220ms var(--ease-out);
+}
+
+@keyframes error-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .error-banner__message {
@@ -18,9 +30,17 @@
 }
 
 .error-banner__close {
-  border: none;
+  border: 0;
   background: transparent;
   color: var(--ink-muted);
   font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.error-banner__close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-strong);
 }

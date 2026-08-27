@@ -1,85 +1,135 @@
+/* Settings modal — dark surface, glass-edge with hairline border. */
+
 .settings-backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 0.45);
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50;
   padding: 16px;
+  animation: settings-fade 160ms var(--ease-out);
+}
+
+@keyframes settings-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .settings {
   width: min(560px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--paper-raised);
+  background: var(--paper-popover);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  padding: 20px;
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-3);
+  color: var(--ink);
+  animation: settings-rise 220ms var(--ease-out);
+}
+
+@keyframes settings-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .settings__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .settings__title {
   margin: 0;
-  font-size: 1.2rem;
-  color: var(--deep-teal);
+  font-size: 1.15rem;
+  color: var(--ink-strong);
 }
 
 .settings__close {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
   background: transparent;
   color: var(--ink-muted);
-  font-size: 0.9rem;
+  border-radius: var(--radius-pill);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.settings__close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-strong);
 }
 
 .settings__section {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .settings__check {
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  cursor: pointer;
 }
 
 .settings__check input {
   margin-top: 4px;
+  accent-color: var(--accent);
 }
 
 .settings__check-label {
   display: block;
   font-weight: 600;
+  color: var(--ink);
 }
 
 .settings__check-desc {
   display: block;
   font-size: 0.82rem;
   color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 .settings__label {
   display: block;
   font-weight: 600;
   margin-bottom: 6px;
+  color: var(--ink);
 }
 
 .settings__model-input,
 .settings__search {
   width: 100%;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
-  padding: 8px 12px;
+  padding: 10px 12px;
   margin-bottom: 8px;
+  font-size: 0.92rem;
+}
+
+.settings__model-input:focus,
+.settings__search:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .settings__hint {
@@ -91,12 +141,13 @@
 .settings__models {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 240px;
+  gap: 4px;
+  max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--hairline);
-  border-radius: 8px;
-  padding: 8px;
+  border-radius: var(--radius-sm);
+  padding: 6px;
+  background: var(--paper);
 }
 
 .settings__model {
@@ -108,16 +159,17 @@
   border-radius: 6px;
   background: transparent;
   color: var(--ink);
-  padding: 6px 8px;
+  padding: 8px 10px;
+  transition: background-color 140ms var(--ease-out);
 }
 
 .settings__model:hover {
-  background: var(--paper);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .settings__model--selected {
-  border-color: var(--deep-teal);
-  background: var(--paper);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .settings__model-name {
@@ -132,25 +184,32 @@
 
 .settings__model-free {
   margin-inline-start: auto;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   background: var(--success);
-  color: #fff;
+  color: var(--accent-on);
   padding: 1px 8px;
   border-radius: 999px;
+  font-weight: 600;
 }
 
 .settings__status {
   margin: 0;
   font-size: 0.85rem;
   color: var(--ink-muted);
+  padding: 6px 4px;
 }
 
 .settings__footer {
-  padding-top: 8px;
+  padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
 
 .settings__health {
-  color: var(--deep-teal);
+  color: var(--accent);
   font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.settings__health:hover {
+  text-decoration: underline;
 }

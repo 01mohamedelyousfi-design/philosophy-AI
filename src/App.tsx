@@ -3,14 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatPane } from './components/ChatPane';
 import { Composer } from './components/Composer';
 import { ErrorBanner } from './components/ErrorBanner';
-import { ModeSelector } from './components/ModeSelector';
+import { Icon } from './components/Icon';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ApiError, streamChat } from './lib/api-client';
 import { strings } from './lib/i18n';
 import { buildChatRequest } from './lib/payload-builder';
 import { selectMode } from './lib/router';
 import { clearState, loadState, saveState, STATE_VERSION } from './lib/storage';
-import { SKILL_MODES } from './skills/skills';
+import { getSkillName, SKILL_MODES } from './skills/skills';
 import type { ChatMessage, ModeId, Settings } from './lib/types';
 
 import './App.css';
@@ -36,7 +36,6 @@ export default function App() {
   const [draft, setDraft] = useState('');
   const [banner, setBanner] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [modeOpen, setModeOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   // Persist (debounced) — pending streams are never written to storage.
@@ -213,61 +212,100 @@ export default function App() {
   const updateSettingsMode = useCallback(
     (modeId: ModeId) => {
       updateSettings({ modeId });
-      setModeOpen(false);
     },
     [updateSettings],
   );
 
+  const isEmpty = messages.length === 0;
+
   return (
     <div className="app" dir="rtl" lang="ar">
       <header className="app__header">
-        <div className="app__brand">
-          <h1 className="app__title">{strings.appName}</h1>
-          <span className="app__brandline">{strings.brandLine}</span>
-        </div>
+        <a className="app__brand" href="#" aria-label={strings.appName}>
+          <span className="app__brand-mark" aria-hidden="true">
+            <Icon name="think" size={18} />
+          </span>
+          <span className="app__brand-name">{strings.appName}</span>
+        </a>
         <div className="app__actions">
+          {messages.length > 0 && (
+            <button
+              type="button"
+              className="app__icon-btn"
+              onClick={handleClear}
+              aria-label={strings.newChatTooltip}
+              title={strings.newChatTooltip}
+            >
+              <Icon name="pen" size={18} />
+            </button>
+          )}
           <button
             type="button"
-            className="app__action"
-            onClick={() => setModeOpen((v) => !v)}
-            aria-expanded={modeOpen}
+            className="app__icon-btn"
+            onClick={() => setSettingsOpen(true)}
+            aria-label={strings.settings}
+            title={strings.settings}
           >
-            {strings.modesTitle}
-          </button>
-          <button type="button" className="app__action" onClick={() => setSettingsOpen(true)}>
-            {strings.settings}
+            <Icon name="settings" size={18} />
           </button>
         </div>
       </header>
 
-      <div className="app__body">
-        <aside className={`app__sidebar${modeOpen ? ' app__sidebar--open' : ''}`}>
-          <ModeSelector modes={SKILL_MODES} selectedId={settings.modeId} onSelect={updateSettingsMode} />
-        </aside>
-
-        <main className="app__main">
-          <div className="app__chat-toolbar">
-            {messages.length > 0 && (
-              <button type="button" className="app__clear" onClick={handleClear}>
-                {strings.clearConversation}
-              </button>
-            )}
-          </div>
-          <ChatPane
-            messages={messages}
-            streaming={streaming}
-            onCopy={handleCopy}
-            onRetry={retry}
-            onExample={setDraft}
-          />
-          <Composer
-            value={draft}
-            onChange={setDraft}
-            onSend={handleSend}
-            onStop={stop}
-            streaming={streaming}
-          />
-        </main>
+      <div className={`app__body${isEmpty ? ' app__body--empty' : ''}`}>
+        {isEmpty ? (
+          <section className="app__hero" aria-label={strings.welcomeGreeting}>
+            <h1 className="app__hero-greeting">{strings.welcomeGreeting}</h1>
+            <p className="app__hero-sub">{strings.welcomeTitle}</p>
+            <div className="app__hero-composer">
+              <Composer
+                value={draft}
+                onChange={setDraft}
+                onSend={handleSend}
+                onStop={stop}
+                streaming={streaming}
+                modes={SKILL_MODES}
+                selectedMode={settings.modeId}
+                onSelectMode={updateSettingsMode}
+                getModeName={getSkillName}
+                variant="hero"
+              />
+            </div>
+            <div className="app__hero-prompts">
+              <ChatPane
+                messages={messages}
+                streaming={streaming}
+                onCopy={handleCopy}
+                onRetry={retry}
+                onExample={setDraft}
+                embedded
+              />
+            </div>
+          </section>
+        ) : (
+          <main className="app__main">
+            <ChatPane
+              messages={messages}
+              streaming={streaming}
+              onCopy={handleCopy}
+              onRetry={retry}
+              onExample={setDraft}
+            />
+            <div className="app__composer-wrap">
+              <Composer
+                value={draft}
+                onChange={setDraft}
+                onSend={handleSend}
+                onStop={stop}
+                streaming={streaming}
+                modes={SKILL_MODES}
+                selectedMode={settings.modeId}
+                onSelectMode={updateSettingsMode}
+                getModeName={getSkillName}
+                variant="floating"
+              />
+            </div>
+          </main>
+        )}
       </div>
 
       {settingsOpen && (

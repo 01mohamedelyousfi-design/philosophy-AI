@@ -18,17 +18,20 @@ export const strings = {
   hideDetails: 'إخفاء التفاصيل',
   needsWebHint: 'يُفضَّل تفعيل البحث',
 
-  composerPlaceholder: 'اكتب سؤالك الفلسفي هنا…',
+  composerPlaceholder: 'اسأل أي شيء',
   send: 'إرسال',
   stop: 'إيقاف',
-  clearConversation: 'مسح المحادثة',
+  clearConversation: 'محادثة جديدة',
   copy: 'نسخ',
   copied: 'نُسخ',
   retry: 'إعادة المحاولة',
 
+  // ChatGPT-style empty state
+  welcomeGreeting: 'ما الذي يشغل تفكيرك اليوم؟',
+  welcomeTagline: 'حكيم — وكيل الفلسفة من محبة الحكمة',
   welcomeTitle: 'أهلًا بك في حكيم',
   welcomeSubtitle: 'اسأل، حاور، وابنِ دروس الفلسفة مع وكيل محبة الحكمة.',
-  examplesTitle: 'جرّب أحد هذه الأمثلة',
+  examplesTitle: 'اقتراحات سريعة',
   exampleTutor: 'اشرح مفهوم الحتمية كما يشرحه سبينوزا',
   exampleSophist: 'أقنعني سفسطائيًا أن الحرية وهم',
   exampleAflatoon: 'ابنِ لي درسًا عن الحرية عبر الموسيقى',
@@ -37,6 +40,18 @@ export const strings = {
   exampleLabelSophist: 'السفسطائي',
   exampleLabelAflatoon: 'بنّاء الدروس',
   exampleLabelTawjih: 'مستشار التوجيه',
+
+  // Composer controls
+  attachTooltip: 'إرفاق وأوضاع المحاور',
+  thinkTooltip: 'تفكير معمّق',
+  voiceTooltip: 'إدخال صوتي',
+  newChatTooltip: 'بدء محادثة جديدة',
+  currentModeTooltip: 'الوضع الحالي',
+
+  // Plus menu
+  plusMenuTitle: 'اختر وضع المحاور',
+  plusMenuHint: 'يُحدَّث الوضع فور اختياره ويُحفظ تلقائيًا',
+  pinAuto: 'افتراضي',
 
   settingsTitle: 'الإعدادات',
   modelLabel: 'النموذج',

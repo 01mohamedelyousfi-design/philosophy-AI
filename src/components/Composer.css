@@ -1,40 +1,206 @@
+/* ChatGPT-style pill composer. */
+
 .composer {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  z-index: 5;
+}
+
+.composer--floating {
+  padding-bottom: 16px;
+}
+
+.composer--hero {
+  padding: 0;
+}
+
+.composer__row {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 12px 0 4px;
-  border-top: 1px solid var(--hairline);
-}
-
-.composer__input {
-  flex: 1;
-  resize: none;
+  background: var(--paper-input);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--paper-raised);
+  border-radius: 26px;
+  padding: 10px 10px 10px 12px;
+  box-shadow: var(--shadow-1);
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.composer__row:focus-within {
+  border-color: var(--hairline-strong);
+  box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.12), var(--shadow-2);
+}
+
+/* In RTL the + button is at the visual right; with flex the first child
+   sits at the start side. We give it a dedicated wrap for the popover. */
+.composer__plus-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.composer__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-muted);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.composer__icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
   color: var(--ink);
-  padding: 10px 14px;
-  font-size: 1rem;
-  min-height: 44px;
-  max-height: 160px;
-  line-height: 1.5;
 }
 
-.composer__button {
-  border: none;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 700;
-  padding: 11px 20px;
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-
-.composer__button:disabled {
+.composer__icon-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.composer__button--stop {
-  background: var(--danger);
+.composer__plus {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+}
+
+.composer__plus:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-strong);
+}
+
+.composer__plus--open {
+  background: var(--accent);
+  color: var(--accent-on);
+}
+
+.composer__plus--open:hover {
+  background: var(--accent-hover);
+  color: var(--accent-on);
+}
+
+.composer__mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  flex-shrink: 0;
+}
+
+.composer__mode-chip:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--hairline-strong);
+}
+
+.composer__mode-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer__input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 4px;
+  font-size: 1rem;
+  line-height: 1.5;
+  min-height: 24px;
+  max-height: 220px;
+  font-family: inherit;
+}
+
+.composer__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.composer__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.composer__tool-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.composer__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.composer__send:hover:not(:disabled) {
+  background: var(--ink-strong);
+  transform: translateY(-1px);
+}
+
+.composer__send:disabled {
+  background: var(--hairline-strong);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.composer__send--stop {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+}
+
+.composer__send--stop:hover {
+  background: var(--ink-strong);
+  transform: none;
+}
+
+/* On small screens the chip collapses to an icon-only chip. */
+@media (max-width: 560px) {
+  .composer__mode-name,
+  .composer__tool-label {
+    display: none;
+  }
+  .composer__mode-chip {
+    padding: 0;
+    width: 32px;
+  }
+  .composer__row {
+    padding: 8px 8px 8px 10px;
+    border-radius: 22px;
+  }
+  .composer__icon-btn,
+  .composer__send,
+  .composer__send--stop {
+    width: 32px;
+    height: 32px;
+  }
 }

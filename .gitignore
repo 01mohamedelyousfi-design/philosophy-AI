@@ -13,6 +13,7 @@ coverage/
 
 # scratch area (extracted skill zips etc.) — never ship
 .openclaw/
+.zcode/
 
 # misc
 *.local
