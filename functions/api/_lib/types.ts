@@ -1,6 +1,6 @@
 // Server-side types and constants (mirrored client-side in src/lib/types.ts).
 
-export const DEFAULT_MODEL = 'deepseek/deepseek-chat-v3-0324:free';
+export const DEFAULT_MODEL = 'minimax/minimax-m3:free';
 export const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
 export const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models';
 export const X_TITLE = 'Hakeem (MahabatLhikma)';

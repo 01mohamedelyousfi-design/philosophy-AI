@@ -1,6 +1,6 @@
 // Client-side domain types (mirrored server-side in functions/api/_lib/types.ts).
 
-export const DEFAULT_MODEL = 'deepseek/deepseek-chat-v3-0324:free';
+export const DEFAULT_MODEL = 'minimax/minimax-m3:free';
 
 export type SkillId =
   | 'philosophy-tutor'

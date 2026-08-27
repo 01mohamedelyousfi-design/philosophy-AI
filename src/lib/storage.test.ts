@@ -36,7 +36,7 @@ const validState: PersistedState = {
       pending: false,
     },
   ],
-  settings: { model: 'deepseek/deepseek-chat-v3-0324:free', webSearch: false, modeId: 'auto' },
+  settings: { model: 'minimax/minimax-m3:free', webSearch: false, modeId: 'auto' },
 };
 
 describe('loadState', () => {

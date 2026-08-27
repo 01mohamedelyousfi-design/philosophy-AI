@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_MODEL } from '../../functions/api/_lib/types';
 import { validateChatRequest } from '../../functions/api/_lib/validate';
 
 const registry = new Set([
@@ -23,7 +24,7 @@ describe('validateChatRequest', () => {
     const result = validateChatRequest(valid, registry);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.model).toBe('deepseek/deepseek-chat-v3-0324:free');
+      expect(result.value.model).toBe(DEFAULT_MODEL);
       expect(result.value.webSearch).toBe(false);
       expect(result.value.messages).toEqual([{ role: 'user', content: 'ما الحقيقة؟' }]);
     }

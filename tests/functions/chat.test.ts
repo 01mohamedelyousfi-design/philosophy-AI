@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { DEFAULT_MODEL } from '../../functions/api/_lib/types';
 import { handleChat } from '../../functions/api/chat';
 import { assembleSystemPrompt } from '../../functions/api/_lib/prompt';
 import { UPSTREAM_ERRORS } from '../../functions/api/_lib/openrouter';
@@ -126,7 +127,7 @@ describe('handleChat', () => {
     expect(headers['X-Title']).toBe('Hakeem (MahabatLhikma)');
 
     const upstreamBody = JSON.parse(init.body as string);
-    expect(upstreamBody.model).toBe('deepseek/deepseek-chat-v3-0324:free');
+    expect(upstreamBody.model).toBe(DEFAULT_MODEL);
     expect(upstreamBody.stream).toBe(true);
     expect(upstreamBody.plugins).toBeUndefined();
     expect(upstreamBody.messages[0].role).toBe('system');
