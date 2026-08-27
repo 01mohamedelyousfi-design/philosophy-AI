@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+coverage/
+
+# local secrets (never commit)
+.dev.vars
+
+# wrangler / cloudflare local state
+.wrangler/
+
+# scratch area (extracted skill zips etc.) — never ship
+.openclaw/
+
+# misc
+*.local
+.DS_Store
+*.log

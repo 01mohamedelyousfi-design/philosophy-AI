@@ -1,0 +1,26 @@
+.error-banner {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--danger-bg);
+  color: var(--ink);
+  border-top: 2px solid var(--danger);
+  padding: 10px 18px;
+  z-index: 60;
+}
+
+.error-banner__message {
+  font-size: 0.9rem;
+}
+
+.error-banner__close {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

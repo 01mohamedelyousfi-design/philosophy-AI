@@ -1,0 +1,144 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 92%;
+}
+
+.message--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message--assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.message__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.message__role {
+  font-weight: 700;
+}
+
+.message__mode {
+  background: var(--deep-teal);
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+
+.message__body {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+.message--user .message__body {
+  background: var(--deep-teal);
+  color: #fff;
+  border-color: var(--deep-teal);
+}
+
+.message--error .message__body {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--ink);
+}
+
+.message__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message__markdown > :first-child {
+  margin-top: 0;
+}
+
+.message__markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.message__markdown a {
+  color: var(--deep-teal);
+}
+
+.message__markdown code {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+}
+
+.message__markdown pre {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.message__markdown pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.message__markdown table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+
+.message__markdown th,
+.message__markdown td {
+  border: 1px solid var(--hairline);
+  padding: 5px 10px;
+}
+
+.message__cursor {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-inline-start: 2px;
+  background: var(--accent);
+  animation: cursor-pulse 1s ease-in-out infinite;
+  vertical-align: text-bottom;
+}
+
+@keyframes cursor-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.message__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.message__action {
+  border: 1px solid var(--hairline);
+  background: var(--paper-raised);
+  color: var(--ink);
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.message__action:hover {
+  border-color: var(--deep-teal);
+}

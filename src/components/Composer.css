@@ -1,0 +1,40 @@
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--hairline);
+}
+
+.composer__input {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink);
+  padding: 10px 14px;
+  font-size: 1rem;
+  min-height: 44px;
+  max-height: 160px;
+  line-height: 1.5;
+}
+
+.composer__button {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  padding: 11px 20px;
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.composer__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.composer__button--stop {
+  background: var(--danger);
+}

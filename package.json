@@ -1,0 +1,41 @@
+{
+  "name": "hakeem",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "حكيم — وكيل الفلسفة من محبة الحكمة (MahabatLhikma philosophy AI agent)",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "wrangler pages dev --port 8788",
+    "dev:full": "wrangler pages dev --port 8788",
+    "build:skills": "node scripts/build-skills.mjs",
+    "typecheck": "tsc -b",
+    "build": "node scripts/build-skills.mjs && tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "dompurify": "^3.1.7",
+    "markdown-it": "^14.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241106.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.8",
+    "jsdom": "^25.0.1",
+    "typescript": "~5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8",
+    "wrangler": "^3.90.0"
+  }
+}
