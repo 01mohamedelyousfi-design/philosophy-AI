@@ -68,7 +68,7 @@ export async function handleChat(
   const value = result.value;
   const modeId = value.modeId === 'auto' ? 'philosophy-tutor' : value.modeId;
 
-  const apiKey = env.OPENROUTER_API_KEY;
+  const apiKey = env.OPENROUTER_API_KEY?.replace(/^\uFEFF/, '');
   if (!apiKey || apiKey.length === 0) {
     return jsonError(500, NO_KEY_MESSAGE);
   }
