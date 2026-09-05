@@ -114,4 +114,41 @@ describe('chatStream', () => {
     const events = await collect(chatStream({ ...params, fetchImpl }));
     expect(events).toEqual([{ type: 'error', message: UPSTREAM_ERRORS.unknown }]);
   });
+
+  it('maps a 400 model error to the model-unavailable message with upstream detail', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: { message: 'No endpoints found matching your query.' } }),
+        { status: 400 },
+      ),
+    );
+    const events = await collect(chatStream({ ...params, fetchImpl }));
+    expect(events).toEqual([
+      {
+        type: 'error',
+        message: `${UPSTREAM_ERRORS.modelUnavailable} (تفاصيل OpenRouter: No endpoints found matching your query.)`,
+      },
+    ]);
+  });
+
+  it('appends upstream detail to a non-model 400 error', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: { message: 'Invalid stream parameter.' } }), {
+        status: 400,
+      }),
+    );
+    const events = await collect(chatStream({ ...params, fetchImpl }));
+    expect(events).toEqual([
+      {
+        type: 'error',
+        message: `${UPSTREAM_ERRORS.unknown} (تفاصيل OpenRouter: Invalid stream parameter.)`,
+      },
+    ]);
+  });
+
+  it('keeps known status messages when the body is unparseable', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('<html>oops</html>', { status: 400 }));
+    const events = await collect(chatStream({ ...params, fetchImpl }));
+    expect(events).toEqual([{ type: 'error', message: UPSTREAM_ERRORS.unknown }]);
+  });
 });

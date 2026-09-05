@@ -22,6 +22,8 @@ export const UPSTREAM_ERRORS = {
   unauthorized: 'مفتاح OpenRouter غير صالح أو منتهي الصلاحية. تحقق من قيمة OPENROUTER_API_KEY (مفتاح key).',
   payment: 'رصيد OpenRouter غير كافٍ. أضف رصيدًا (credits) إلى حسابك ثم أعد المحاولة.',
   rateLimited: 'طلبات كثيرة جدًا إلى OpenRouter. أبطئ قليلًا ثم حاول.',
+  modelUnavailable:
+    'النموذج المطلوب غير متاح حاليًا على OpenRouter. اختر نموذجًا آخر من الإعدادات ثم أعد المحاولة.',
   server: 'تعطل مؤقت في خدمة OpenRouter. حاول لاحقًا.',
   network: 'تعذر الاتصال بخدمة OpenRouter. تحقق من الشبكة وحاول لاحقًا.',
   unknown: 'حدث خطأ غير متوقع من خدمة OpenRouter.',
@@ -45,6 +47,46 @@ export function mapUpstreamError(status: UpstreamStatus): string {
       if (typeof status === 'number' && status >= 500) return UPSTREAM_ERRORS.server;
       return UPSTREAM_ERRORS.unknown;
   }
+}
+
+// OpenRouter signals an unusable model with 400/404 and phrasings like
+// "No endpoints found matching your query" / "not a valid model ID".
+const MODEL_ERROR_PATTERN =
+  /no endpoints|not a valid model|model (not found|unavailable|does not exist)|no allowed providers|not a valid model id/i;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Extract the human-readable `error.message` from an OpenRouter error body. */
+export async function extractUpstreamErrorDetail(res: Response): Promise<string | null> {
+  try {
+    const text = await res.text();
+    if (!text) return null;
+    const parsed: unknown = JSON.parse(text);
+    if (!isRecord(parsed)) return null;
+    const err = parsed.error;
+    if (typeof err === 'string') return err;
+    if (isRecord(err) && typeof err.message === 'string') return err.message;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function truncate(text: string, max = 200): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+}
+
+function errorEvent(status: number, detail: string | null): ChatStreamEvent {
+  let base = mapUpstreamError(status);
+  if ((status === 400 || status === 404) && detail && MODEL_ERROR_PATTERN.test(detail)) {
+    base = UPSTREAM_ERRORS.modelUnavailable;
+  }
+  if (detail) {
+    return { type: 'error', message: `${base} (تفاصيل OpenRouter: ${truncate(detail)})` };
+  }
+  return { type: 'error', message: base };
 }
 
 export async function* chatStream(params: ChatStreamParams): AsyncGenerator<ChatStreamEvent> {
@@ -78,7 +120,8 @@ export async function* chatStream(params: ChatStreamParams): AsyncGenerator<Chat
   }
 
   if (!res.ok) {
-    yield { type: 'error', message: mapUpstreamError(res.status) };
+    const detail = await extractUpstreamErrorDetail(res);
+    yield errorEvent(res.status, detail);
     return;
   }
 
