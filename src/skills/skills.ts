@@ -14,6 +14,7 @@ export interface SkillModeMeta {
   helpAr: string;
   cues: string[];
   needsWeb: boolean;
+  usesRag?: boolean;
 }
 
 const raw = clientRegistry.skills as SkillModeMeta[];

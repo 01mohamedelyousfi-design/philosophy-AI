@@ -50,4 +50,22 @@ describe('SettingsPanel', () => {
     expect(screen.queryByText('Free Model')).toBeNull();
     expect(screen.getByText('Paid Model')).toBeTruthy();
   });
+
+  it('renders health pill and closes when Escape is pressed', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <SettingsPanel
+        open
+        onClose={onClose}
+        settings={{ model: 'm', webSearch: false, modeId: 'auto' }}
+        onChange={() => {}}
+        health={{ ok: true, keyConfigured: true }}
+      />,
+    );
+
+    expect(await screen.findByText(strings.healthReady)).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

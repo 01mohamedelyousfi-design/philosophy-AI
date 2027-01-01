@@ -5,7 +5,7 @@ import { handleHealth } from '../../functions/api/health';
 describe('handleHealth', () => {
   it('reports ok with the key configured', async () => {
     const response = await handleHealth(new Request('http://localhost/api/health'), {
-      OPENROUTER_API_KEY: 'sk-test',
+      ALIBABA_API_KEY: 'sk-test',
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true, keyConfigured: true });

@@ -1,41 +1,92 @@
-/* ChatGPT-style pill composer. */
+/* Mahabat Alhikma two-tier card composer:
+   Crisp white surface, generous radius, teal focus glow, colored mode chip,
+   and live web-search toggle pill. */
 
 .composer {
   position: relative;
   width: 100%;
-  max-width: 760px;
+  max-width: 820px;
   margin: 0 auto;
   padding: 0;
-  z-index: 5;
+  z-index: 15;
 }
 
 .composer--floating {
-  padding-bottom: 16px;
+  padding-bottom: 4px;
 }
 
 .composer--hero {
   padding: 0;
 }
 
-.composer__row {
+.composer__card {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   gap: 8px;
-  background: var(--paper-input);
-  border: 1px solid var(--hairline);
+  background: var(--paper-raised);
+  border: 1.5px solid var(--hairline);
   border-radius: 26px;
-  padding: 10px 10px 10px 12px;
-  box-shadow: var(--shadow-1);
-  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  padding: 14px 16px 12px;
+  box-shadow: var(--shadow-2);
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
 
-.composer__row:focus-within {
-  border-color: var(--hairline-strong);
-  box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.12), var(--shadow-2);
+.composer--hero .composer__card {
+  box-shadow: var(--shadow-3);
 }
 
-/* In RTL the + button is at the visual right; with flex the first child
-   sits at the start side. We give it a dedicated wrap for the popover. */
+.composer__card:focus-within {
+  border-color: rgba(15, 118, 110, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(15, 118, 110, 0.10),
+    var(--shadow-3);
+}
+
+.composer__input {
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink-strong);
+  padding: 2px 4px;
+  font-size: 1.04rem;
+  font-weight: 500;
+  line-height: 1.6;
+  min-height: 28px;
+  max-height: 220px;
+  font-family: inherit;
+}
+
+.composer__input::placeholder {
+  color: var(--ink-faint);
+}
+
+.composer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.composer__toolbar-start {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.composer__toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .composer__plus-wrap {
   position: relative;
   flex-shrink: 0;
@@ -45,162 +96,212 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink-muted);
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
-}
-
-.composer__icon-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--ink);
-}
-
-.composer__icon-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.composer__plus {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--ink);
+  background: var(--paper-input);
+  color: var(--ink-strong);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
 .composer__plus:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--ink-strong);
+  background: var(--teal-soft);
+  border-color: rgba(15, 118, 110, 0.28);
+  color: var(--primary);
 }
 
 .composer__plus--open {
-  background: var(--accent);
-  color: var(--accent-on);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--teal-on);
+  transform: rotate(45deg);
 }
 
 .composer__plus--open:hover {
-  background: var(--accent-hover);
-  color: var(--accent-on);
+  background: var(--primary-dark);
+  color: var(--teal-on);
 }
 
+/* Per-mode colored chip */
 .composer__mode-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--hairline);
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(15, 118, 110, 0.22);
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.82rem;
-  font-weight: 500;
+  background: var(--teal-tint);
+  color: var(--primary);
+  font-size: 0.83rem;
+  font-weight: 800;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
   flex-shrink: 0;
 }
 
 .composer__mode-chip:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--hairline-strong);
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+
+.composer__mode-chip[data-mode='sophist'] {
+  background: var(--purple-tint);
+  border-color: rgba(124, 58, 237, 0.24);
+  color: var(--secondary);
+}
+.composer__mode-chip[data-mode='sophist']:hover {
+  border-color: var(--secondary);
+}
+
+.composer__mode-chip[data-mode='aflatoon'] {
+  background: var(--amber-tint);
+  border-color: rgba(217, 119, 6, 0.25);
+  color: var(--amber-strong);
+}
+.composer__mode-chip[data-mode='aflatoon']:hover {
+  border-color: var(--amber);
+}
+
+.composer__mode-chip[data-mode='tawjih-assistant'] {
+  background: var(--rose-tint);
+  border-color: rgba(225, 29, 72, 0.25);
+  color: var(--rose);
+}
+.composer__mode-chip[data-mode='tawjih-assistant']:hover {
+  border-color: var(--rose);
 }
 
 .composer__mode-name {
-  max-width: 140px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.composer__input {
-  flex: 1;
-  min-width: 0;
-  resize: none;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--ink);
-  padding: 8px 4px;
-  font-size: 1rem;
-  line-height: 1.5;
-  min-height: 24px;
-  max-height: 220px;
-  font-family: inherit;
-}
-
-.composer__input::placeholder {
-  color: var(--ink-faint);
-}
-
-.composer__tools {
-  display: flex;
+/* Web search toggle pill */
+.composer__web-btn {
+  position: relative;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--paper-input);
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
 }
 
-.composer__tool-label {
-  font-size: 0.78rem;
-  font-weight: 500;
+.composer__web-btn:hover {
+  background: var(--paper-raised);
+  color: var(--ink-strong);
+  border-color: var(--hairline-strong);
+}
+
+.composer__web-btn--active {
+  background: rgba(15, 118, 110, 0.10);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--primary);
+}
+
+.composer__web-btn--active:hover {
+  background: rgba(15, 118, 110, 0.16);
+  color: var(--primary-dark);
+}
+
+.composer__web-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.composer__hint {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  white-space: nowrap;
 }
 
 .composer__send {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--paper);
-  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--teal-on);
+  box-shadow: 0 8px 18px -6px rgba(15, 118, 110, 0.45);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
 }
 
 .composer__send:hover:not(:disabled) {
-  background: var(--ink-strong);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -6px rgba(15, 118, 110, 0.55);
 }
 
 .composer__send:disabled {
-  background: var(--hairline-strong);
+  background: var(--hairline);
   color: var(--ink-faint);
+  box-shadow: none;
   cursor: not-allowed;
 }
 
 .composer__send--stop {
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 8px;
-  width: 34px;
-  height: 34px;
+  background: var(--ink-strong);
+  color: #ffffff;
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
 }
 
 .composer__send--stop:hover {
-  background: var(--ink-strong);
+  background: #1e293b;
   transform: none;
+  box-shadow: var(--shadow-3);
 }
 
-/* On small screens the chip collapses to an icon-only chip. */
-@media (max-width: 560px) {
-  .composer__mode-name,
-  .composer__tool-label {
+@media (max-width: 680px) {
+  .composer__hint {
     display: none;
   }
-  .composer__mode-chip {
-    padding: 0;
-    width: 32px;
-  }
-  .composer__row {
-    padding: 8px 8px 8px 10px;
+}
+
+@media (max-width: 520px) {
+  .composer__card {
+    padding: 12px 12px 10px;
     border-radius: 22px;
+  }
+  .composer__web-label {
+    display: none;
+  }
+  .composer__web-btn {
+    padding: 0 10px;
+  }
+  .composer__mode-name {
+    max-width: 110px;
+  }
+  .composer__icon-btn,
+  .composer__mode-chip,
+  .composer__web-btn,
+  .composer__send,
+  .composer__send--stop {
+    height: 34px;
   }
   .composer__icon-btn,
   .composer__send,
   .composer__send--stop {
-    width: 32px;
-    height: 32px;
+    width: 34px;
   }
 }

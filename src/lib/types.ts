@@ -1,16 +1,12 @@
 // Client-side domain types (mirrored server-side in functions/api/_lib/types.ts).
 
-export const DEFAULT_MODEL = 'minimax/minimax-m3:free';
+export const DEFAULT_MODEL = 'qwen4-max';
 
 export type SkillId =
   | 'philosophy-tutor'
   | 'sophist'
   | 'aflatoon'
-  | 'storm-research'
-  | 'education-ai-agent'
-  | 'tafalsouf-lesson-prep'
-  | 'tawjih-assistant'
-  | 'teach';
+  | 'tawjih-assistant';
 
 /** `auto` is a client-only concept: the router resolves it before sending. */
 export type ModeId = SkillId | 'auto';
@@ -29,6 +25,9 @@ export interface ChatMessage {
   error: boolean;
   /** Transient: a stream is still in flight (never persisted). */
   pending: boolean;
+  /** Curriculum sources used for this assistant reply (RAG). Rendered as
+   *  a "المصادر" footer in MessageBubble when present. */
+  sources?: ClientRagSource[];
 }
 
 export interface Settings {
@@ -62,9 +61,22 @@ export interface ChatUsage {
   total_tokens?: number;
 }
 
+/** Subset of the server RagSourceRef the client actually uses. */
+export interface ClientRagSource {
+  index: number;
+  id: string;
+  title: string;
+  year: number;
+  document: string;
+  sectionPath: string[];
+  pageStart: number;
+  pageEnd: number;
+}
+
 export interface ChatMeta {
   model?: string;
   usage?: ChatUsage;
+  sources?: ClientRagSource[];
 }
 
 /** Normalized stream events emitted by our backend and consumed by the UI. */

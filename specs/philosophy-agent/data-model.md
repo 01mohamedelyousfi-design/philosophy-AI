@@ -17,9 +17,10 @@ build-time artifact consumed by both sides.
 | `adaptationNote` | string | Appended note adapting scripted/file/web-tool behaviors to chat context |
 | `cues` | `string[]` | Arabic + English routing trigger cues (from the skill's own description) |
 | `needsWeb` | boolean | Modes that really benefit from web search (tafalsouf, storm-research, tutor citation grounding) |
+| `usesRag` | boolean | When `true`, the chat handler injects retrieved curriculum context. Default `true`; opt-out via `skill.json`. |
 
-Validation: `id` non-empty and unique; `promptText` non-empty; generated file
-fails the build on violation.
+Validation: `id` non-empty and unique; `promptText` non-empty; `usesRag` must
+be a boolean; generated file fails the build on violation.
 
 ### ChatMessage
 | Field | Type | Notes |
@@ -31,6 +32,7 @@ fails the build on violation.
 | `createdAt` | number | epoch ms |
 | `error` | `boolean` | Marks a backend error bubble (still user-readable Arabic) |
 | `pending` | `boolean` | Transient: stream in flight (not persisted) |
+| `sources` | `ClientRagSource[]?` | Curriculum sources used for this assistant reply (RAG). Persisted; sanitized on load. Omitted = retrieval skipped for this mode. Empty array = retrieval ran but matched nothing. |
 
 ### Settings
 | Field | Type | Default |
@@ -70,6 +72,25 @@ Success: `200`, `content-type: text/event-stream`, normalized SSE
 on upstream failure, `[DONE]` terminator).
 Rejected: non-200 JSON `{ "error": "human-readable message" }` (Arabic-safe
 string; no stack traces, no upstream echo).
+
+### RagSourceRef (RAG wire payload)
+| Field | Type | Notes |
+|---|---|---|
+| `index` | number | 1-based rank in this response (matches `[1] [2] …` in the prompt and footer) |
+| `id` | string | Stable chunk id (e.g. `philo4u-tawjihat-2007-003`) |
+| `title` | string | Source document title (Arabic) |
+| `year` | number | Publication year |
+| `document` | string | Filename-like source document name |
+| `sectionPath` | `string[]` | Section breadcrumbs in the source |
+| `pageStart` | number | First page of the chunk |
+| `pageEnd` | number | Last page of the chunk |
+
+Carried in `meta.sources`. The worker emits one `meta` event with this
+array before the first `delta` when the active skill is opted into RAG
+AND retrieval found at least one match. When retrieval ran but matched
+nothing, the same `meta` event is emitted with `sources: []`. When the
+skill is opted out (or `RAG_DISABLED` is set), the event is omitted —
+the absence of the event is the signal that RAG was not used.
 
 ### GET /api/models → `200 { "models": [{ "id": "…", "name": "…" }] }`
 Trimmed projection of the upstream list; failure returns

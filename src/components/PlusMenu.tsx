@@ -1,8 +1,6 @@
-// Popover menu that drops from the + button in the composer. Shows the chat
-// modes the same way ChatGPT exposes tools (Add photos & files, Web search,
-// Deep research, etc.) — each row has a tinted icon, a bold name, and a
-// muted one-line description. The currently selected mode is marked with a
-// check and an accent stripe.
+// Popover menu from the + / mode chip in the composer. Opens downward in the
+// empty-state hero and upward when the composer is pinned at the bottom during
+// an active chat so it is never clipped below the viewport.
 
 import { useEffect, useRef } from 'react';
 
@@ -21,6 +19,7 @@ interface PlusMenuProps {
   selectedId: ModeId;
   onSelect: (id: ModeId) => void;
   onClose: () => void;
+  placement?: 'up' | 'down';
 }
 
 interface Row {
@@ -29,9 +28,19 @@ interface Row {
   description: string;
   icon: ReturnType<typeof modeIcon>;
   isAuto: boolean;
+  needsWeb: boolean;
+  usesRag: boolean;
 }
 
-export function PlusMenu({ open, anchor, modes, selectedId, onSelect, onClose }: PlusMenuProps) {
+export function PlusMenu({
+  open,
+  anchor,
+  modes,
+  selectedId,
+  onSelect,
+  onClose,
+  placement = 'down',
+}: PlusMenuProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
   // Close on outside click + Escape.
@@ -63,6 +72,8 @@ export function PlusMenu({ open, anchor, modes, selectedId, onSelect, onClose }:
       description: strings.autoDescription,
       icon: modeIcon('auto'),
       isAuto: true,
+      needsWeb: false,
+      usesRag: false,
     },
     ...modes.map((mode) => ({
       id: mode.id,
@@ -70,13 +81,15 @@ export function PlusMenu({ open, anchor, modes, selectedId, onSelect, onClose }:
       description: mode.descriptionAr,
       icon: modeIcon(mode.id),
       isAuto: false,
+      needsWeb: mode.needsWeb,
+      usesRag: mode.usesRag === true,
     })),
   ];
 
   return (
     <div
       ref={ref}
-      className="plus-menu"
+      className={`plus-menu plus-menu--${placement}`}
       role="menu"
       aria-label={strings.plusMenuTitle}
       dir="rtl"
@@ -94,6 +107,7 @@ export function PlusMenu({ open, anchor, modes, selectedId, onSelect, onClose }:
                 type="button"
                 role="menuitemradio"
                 aria-checked={selected}
+                data-mode-id={row.id}
                 className={`plus-menu__item${selected ? ' plus-menu__item--selected' : ''}`}
                 onClick={() => {
                   onSelect(row.id);
@@ -105,8 +119,16 @@ export function PlusMenu({ open, anchor, modes, selectedId, onSelect, onClose }:
                 </span>
                 <span className="plus-menu__text">
                   <span className="plus-menu__name">
-                    {row.name}
+                    <span>{row.name}</span>
                     {row.isAuto && <span className="plus-menu__chip">{strings.pinAuto}</span>}
+                    {row.usesRag && (
+                      <span className="plus-menu__badge plus-menu__badge--rag">{strings.ragBadge}</span>
+                    )}
+                    {row.needsWeb && (
+                      <span className="plus-menu__badge plus-menu__badge--web">
+                        {strings.needsWebHint}
+                      </span>
+                    )}
                   </span>
                   <span className="plus-menu__desc">{row.description}</span>
                 </span>

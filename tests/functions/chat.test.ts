@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_MODEL } from '../../functions/api/_lib/types';
 import { handleChat } from '../../functions/api/chat';
 import { assembleSystemPrompt } from '../../functions/api/_lib/prompt';
-import { UPSTREAM_ERRORS } from '../../functions/api/_lib/openrouter';
+import { UPSTREAM_ERRORS } from '../../functions/api/_lib/alibaba';
 import type { RateLimiter } from '../../functions/api/_lib/rate-limit';
 
 function upstreamResponse(text: string): Response {
@@ -40,7 +40,7 @@ function chatRequest(body: unknown, method = 'POST'): Request {
 }
 
 const allowAll: RateLimiter = { check: () => true };
-const env = { OPENROUTER_API_KEY: 'sk-test-123' };
+const env = { ALIBABA_API_KEY: 'sk-test-123' };
 
 describe('handleChat', () => {
   it('returns 405 for a non-POST method', async () => {
@@ -88,7 +88,18 @@ describe('handleChat', () => {
     );
     expect(response.status).toBe(500);
     const data = (await response.json()) as { error: string };
-    expect(data.error).toContain('OPENROUTER_API_KEY');
+    expect(data.error).toContain('ALIBABA_API_KEY');
+  });
+
+  it('strips leading BOMs and whitespace from the secret before sending', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(upstreamResponse('data: [DONE]\n\n'));
+    await handleChat(
+      chatRequest({ messages: [{ role: 'user', content: 'x' }], modeId: 'sophist' }),
+      { ALIBABA_API_KEY: '\uFEFF\uFEFF  sk-ws-test-1234' },
+      { limiter: allowAll, fetchImpl },
+    );
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer sk-ws-test-1234');
   });
 
   it('streams a normalized reply and passes the assembled prompt upstream', async () => {
@@ -101,10 +112,14 @@ describe('handleChat', () => {
       ),
     );
 
+    // Inject a no-op retriever so this test stays focused on the prompt
+    // assembly + streaming path; RAG injection is covered by the RAG suite.
+    const noopRetrieve = () => ({ sources: [], rankedIndices: [] });
+
     const response = await handleChat(
       chatRequest({ messages: [{ role: 'user', content: 'ما الحقيقة؟' }], modeId: 'philosophy-tutor' }),
       env,
-      { limiter: allowAll, fetchImpl },
+      { limiter: allowAll, fetchImpl, retrieve: noopRetrieve },
     );
 
     expect(response.status).toBe(200);
@@ -120,22 +135,23 @@ describe('handleChat', () => {
 
     // Upstream request shape.
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
+    expect(url).toBe('https://ws-io2ueneaeh2zy3ku.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions');
     const headers = init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe('Bearer sk-test-123');
-    expect(headers['HTTP-Referer']).toBe('http://localhost:8788');
-    expect(headers['X-Title']).toBe('Hakeem (MahabatLhikma)');
+    expect(headers['HTTP-Referer']).toBeUndefined();
+    expect(headers['X-Title']).toBeUndefined();
 
     const upstreamBody = JSON.parse(init.body as string);
     expect(upstreamBody.model).toBe(DEFAULT_MODEL);
     expect(upstreamBody.stream).toBe(true);
     expect(upstreamBody.plugins).toBeUndefined();
+    expect(upstreamBody.enable_search).toBeUndefined();
     expect(upstreamBody.messages[0].role).toBe('system');
     expect(upstreamBody.messages[0].content).toBe(assembleSystemPrompt('philosophy-tutor'));
     expect(upstreamBody.messages[1]).toEqual({ role: 'user', content: 'ما الحقيقة؟' });
   });
 
-  it('resolves auto to philosophy-tutor and adds the web plugin', async () => {
+  it('resolves auto to philosophy-tutor and enables web search', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(upstreamResponse('data: [DONE]\n\n'));
     const response = await handleChat(
       chatRequest({ messages: [{ role: 'user', content: 'سؤال' }], modeId: 'auto', webSearch: true }),
@@ -148,21 +164,7 @@ describe('handleChat', () => {
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     const upstreamBody = JSON.parse(init.body as string);
     expect(upstreamBody.messages[0].content).toBe(assembleSystemPrompt('philosophy-tutor'));
-    expect(upstreamBody.plugins).toEqual([{ id: 'web' }]);
-  });
-
-  it('uses APP_URL for the referer when set', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(upstreamResponse('data: [DONE]\n\n'));
-    const response = await handleChat(
-      chatRequest({ messages: [{ role: 'user', content: 'x' }], modeId: 'sophist' }),
-      { ...env, APP_URL: 'https://mahabatlhikma.pages.dev' },
-      { limiter: allowAll, fetchImpl },
-    );
-    await readBody(response);
-    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect((init.headers as Record<string, string>)['HTTP-Referer']).toBe(
-      'https://mahabatlhikma.pages.dev',
-    );
+    expect(upstreamBody.enable_search).toBe(true);
   });
 
   it('maps a mid-stream upstream error to a normalized error event', async () => {

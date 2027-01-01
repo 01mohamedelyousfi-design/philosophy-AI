@@ -24,6 +24,10 @@ constitution (clean-code-guard + test-guard discipline).
   persistence, settings; AC-3 partially checkable locally.
 - **M3 Production-ready** — rate limiting, security headers, error UX,
   README, deployment guide; AC-1..5 complete.
+- **M4 Curriculum RAG** — official Moroccan philosophy curriculum corpus
+  (48 chunks, 4 ministerial documents 2007–2014) bundled at build time,
+  BM25 retrieval with a hand-rolled Arabic normalizer, opt-in per skill,
+  sources surfaced in the UI footer; AC-6.
 
 ## Phase 1 — Scaffold & contracts (M1)
 
@@ -136,6 +140,81 @@ recorded back into `research.md`.
   exit 0), R1 review pass on prompt/contract/security-diffusing files.
 - Deployment: `npx wrangler pages deploy dist` or dashboard Git integration;
   set `OPENROUTER_API_KEY` production secret; run quickstart verify list.
+
+## Phase 4 — Curriculum RAG (M4)
+
+### 4.1 Corpus bundling
+- Source: `data/rag/philo_morocco_rag_dataset.jsonl` (48 chunks, 4
+  official Moroccan philosophy documents from 2007–2014).
+- `scripts/build-rag-corpus.mjs` validates every line (id unique,
+  required metadata fields present, year/page numbers numeric), builds
+  a BM25 inverted index using the same Arabic normalizer the runtime
+  uses (strip diacritics, tatweel, normalize alef/yaa/taa marbuta),
+  and emits `src/data/generated/rag.generated.json`.
+- `build:rag` is chained into `npm run build` before `tsc -b` and
+  `vite build`. The corpus is a static import in the worker (no
+  runtime filesystem reads; same pattern as `skills.generated.json`).
+- Worker bundle grows ≈ 250 KB; client bundle is unchanged.
+
+### 4.2 Retrieval & prompt injection
+- `src/lib/bm25.ts` + `src/lib/arabic-tokenizer.ts` — pure, 100%
+  covered (Gate T1). Robertson–Sparck Jones IDF with `+1` inside the
+  log, k1=1.5, b=0.75. Top-K default 4.
+- `functions/api/_lib/rag-corpus.ts` imports the generated JSON,
+  exposes `retrieveContext(query)`.
+- `functions/api/_lib/rag-context.ts` formats the retrieved sources
+  into a single Arabic-instructed system message with `[1] [2] …`
+  numbering and a 8 000-char soft cap. Inserted between the skill
+  prompt and the user history by `assembleMessages()`.
+- The chat handler is the integration point: after validation and
+  rate-limiting, before `chatStream()`, it calls `retrieveContext()`
+  if `skill.usesRag && !isRagDisabled(env) && lastUserText`.
+- Sources are emitted to the client via a one-time `meta.sources`
+  event before the first `delta`. The event is omitted (not emitted
+  empty) when the skill is opted out, RAG is disabled, or the query
+  is empty.
+
+### 4.3 Per-skill opt-in
+- `skill.json` gains a `usesRag: boolean` (default `true`).
+- Opt-in (curriculum-aligned): `philosophy-tutor`, `tawjih-assistant`,
+  `education-ai-agent`, `teach`.
+- Opt-out (roleplay / web-driven / free-form): `sophist`, `aflatoon`,
+  `storm-research`, `tafalsouf-lesson-prep`.
+- Environment-level kill switch: `RAG_DISABLED=0` (or `=false`)
+  forces RAG off for every skill in that environment.
+
+### 4.4 UI
+- `App.tsx` captures `meta.sources` from the stream and stores it on
+  the assistant `ChatMessage.sources`.
+- `MessageBubble` renders a "المصادر" `<aside>` footer with one
+  line per source: `[N] title (year) — ص X–Y — section / path`.
+- Footer is hidden entirely when the message has no `sources` field
+  (skill opted out); shows an "لم يُعثر على قطع من المنهاج" hint
+  when the array is empty (retrieval ran but matched nothing).
+
+### 4.5 Tests
+- `src/lib/arabic-tokenizer.test.ts` (17 tests) — normalizer pinning.
+- `src/lib/bm25.test.ts` (12 tests) — score / rank / idf / minScore.
+- `tests/functions/rag.test.ts` (6 tests) — opt-in, opt-out, empty
+  retrieval, RAG_DISABLED, empty query, defensive null retriever.
+- `tests/functions/rag-corpus.test.ts` (7 tests) — corpus artifact
+  sanity, retrieval smoke, metadata shape, top-K cap.
+- `tests/functions/prompt.test.ts` (4 new tests) — `assembleMessages`
+  with and without RAG, multi-turn history preserved.
+- `src/components/MessageBubble.test.tsx` (7 tests) — footer
+  presence/absence, single/range pages, empty hint, user-message
+  hiding.
+- `src/lib/storage.test.ts` (6 new tests) — sources persisted,
+  malformed sources dropped.
+
+### 4.6 Phase 4 exit criteria
+- `npm test` (with coverage) green; 100% line/branch on `src/lib/*`.
+- `npm run build` exit 0; client bundle has no `sk-or-` and no
+  RAG chunks (the corpus stays server-side; verified by Gate T4 +
+  a manual `Select-String` in dist/).
+- Manual smoke: in dev (`npm run dev:full`) a question to
+  `philosophy-tutor` produces an answer with `[1] [2] …` citations
+  in-line AND a "المصادر" footer listing the documents.
 
 ## Risks & mitigations
 

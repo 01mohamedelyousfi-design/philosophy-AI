@@ -17,5 +17,12 @@
     "noUncheckedIndexedAccess": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["functions", "tests", "src/skills/generated/skills.generated.json"]
+  "include": [
+    "functions",
+    "tests",
+    "src/skills/generated/skills.generated.json",
+    "src/data/generated/rag.generated.json",
+    "src/lib/bm25.ts",
+    "src/lib/arabic-tokenizer.ts"
+  ]
 }

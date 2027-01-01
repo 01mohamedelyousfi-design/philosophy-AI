@@ -4,7 +4,7 @@ import {
   chatStream,
   mapUpstreamError,
   UPSTREAM_ERRORS,
-} from '../../functions/api/_lib/openrouter';
+} from '../../functions/api/_lib/alibaba';
 import type { ChatStreamEvent } from '../../functions/api/_lib/types';
 
 function upstreamResponse(text: string): Response {
@@ -26,16 +26,16 @@ async function collect(iterable: AsyncIterable<ChatStreamEvent>): Promise<ChatSt
 
 const params = {
   apiKey: 'sk-test',
-  model: 'm',
+  model: 'qwen-plus',
   messages: [{ role: 'user', content: 'hi' } as const],
   webSearch: false,
-  referer: 'http://localhost:8788',
 };
 
 describe('mapUpstreamError', () => {
   it('maps known statuses and fallbacks', () => {
     expect(mapUpstreamError(401)).toBe(UPSTREAM_ERRORS.unauthorized);
     expect(mapUpstreamError(402)).toBe(UPSTREAM_ERRORS.payment);
+    expect(mapUpstreamError(403)).toBe(UPSTREAM_ERRORS.payment);
     expect(mapUpstreamError(429)).toBe(UPSTREAM_ERRORS.rateLimited);
     expect(mapUpstreamError(500)).toBe(UPSTREAM_ERRORS.server);
     expect(mapUpstreamError(503)).toBe(UPSTREAM_ERRORS.server);
@@ -59,24 +59,25 @@ describe('chatStream', () => {
     ]);
   });
 
-  it('includes the web plugin when requested', async () => {
+  it('sets enable_search=true when webSearch is requested', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       upstreamResponse('data: [DONE]\n\n'),
     );
     await collect(chatStream({ ...params, webSearch: true, fetchImpl }));
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     const body = JSON.parse(init.body as string);
-    expect(body.plugins).toEqual([{ id: 'web' }]);
+    expect(body.enable_search).toBe(true);
   });
 
-  it('sends the key and attribution headers', async () => {
+  it('sends only the bearer header (no attribution headers)', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(upstreamResponse('data: [DONE]\n\n'));
     await collect(chatStream({ ...params, fetchImpl }));
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
-    expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer sk-test');
-    expect((init.headers as Record<string, string>)['HTTP-Referer']).toBe('http://localhost:8788');
-    expect((init.headers as Record<string, string>)['X-Title']).toBe('Hakeem (MahabatLhikma)');
+    expect(url).toBe('https://ws-io2ueneaeh2zy3ku.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions');
+    const headers = init.headers as Record<string, string>;
+    expect(headers['Authorization']).toBe('Bearer sk-test');
+    expect(headers['HTTP-Referer']).toBeUndefined();
+    expect(headers['X-Title']).toBeUndefined();
   });
 
   it('maps a 401 upstream response to an error event', async () => {
@@ -89,6 +90,24 @@ describe('chatStream', () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 402 }));
     const events = await collect(chatStream({ ...params, fetchImpl }));
     expect(events).toEqual([{ type: 'error', message: UPSTREAM_ERRORS.payment }]);
+  });
+
+  it('maps a 403 insufficient_quota response to the payment message with detail', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { message: 'The free quota has been exhausted.', type: 'insufficient_quota' },
+        }),
+        { status: 403 },
+      ),
+    );
+    const events = await collect(chatStream({ ...params, fetchImpl }));
+    expect(events).toEqual([
+      {
+        type: 'error',
+        message: `${UPSTREAM_ERRORS.payment} (تفاصيل Alibaba: The free quota has been exhausted.)`,
+      },
+    ]);
   });
 
   it('maps a 429 upstream response to an error event', async () => {
@@ -115,10 +134,10 @@ describe('chatStream', () => {
     expect(events).toEqual([{ type: 'error', message: UPSTREAM_ERRORS.unknown }]);
   });
 
-  it('maps a 400 model error to the model-unavailable message with upstream detail', async () => {
+  it('maps a 400 model-not-found error to the model-unavailable message with upstream detail', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       new Response(
-        JSON.stringify({ error: { message: 'No endpoints found matching your query.' } }),
+        JSON.stringify({ error: { message: 'model not found: qwen-fake' } }),
         { status: 400 },
       ),
     );
@@ -126,7 +145,7 @@ describe('chatStream', () => {
     expect(events).toEqual([
       {
         type: 'error',
-        message: `${UPSTREAM_ERRORS.modelUnavailable} (تفاصيل OpenRouter: No endpoints found matching your query.)`,
+        message: `${UPSTREAM_ERRORS.modelUnavailable} (تفاصيل Alibaba: model not found: qwen-fake)`,
       },
     ]);
   });
@@ -141,7 +160,7 @@ describe('chatStream', () => {
     expect(events).toEqual([
       {
         type: 'error',
-        message: `${UPSTREAM_ERRORS.unknown} (تفاصيل OpenRouter: Invalid stream parameter.)`,
+        message: `${UPSTREAM_ERRORS.unknown} (تفاصيل Alibaba: Invalid stream parameter.)`,
       },
     ]);
   });

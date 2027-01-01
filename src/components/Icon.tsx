@@ -1,10 +1,9 @@
-// Lightweight inline-SVG icon set. Stroke-based, currentColor-driven, 1.6px
-// stroke for a consistent Lucide-like feel. No runtime dependency on an icon
-// library: keeps the bundle small and the visual language unified.
+// Lightweight inline-SVG icon set. Stroke-based, currentColor-driven, 1.75px
+// stroke for a crisp Lucide feel matching mahabatalhikma.app without extra deps.
 
 import type { SVGProps } from 'react';
 
-type IconName =
+export type IconName =
   | 'plus'
   | 'send'
   | 'stop'
@@ -27,8 +26,15 @@ type IconName =
   | 'gear'
   | 'trash'
   | 'arrowUp'
+  | 'arrowDown'
+  | 'arrowLeft'
+  | 'externalLink'
+  | 'copy'
+  | 'refresh'
+  | 'swords'
   | 'menu'
-  | 'user';
+  | 'user'
+  | 'heart';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   name: IconName;
@@ -51,7 +57,7 @@ const PATHS: Record<IconName, JSX.Element> = {
   ),
   stop: (
     <>
-      <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
+      <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none" />
     </>
   ),
   mic: (
@@ -110,8 +116,8 @@ const PATHS: Record<IconName, JSX.Element> = {
   ),
   book: (
     <>
-      <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z" />
-      <path d="M4 4v12a4 4 0 0 0 4 4" />
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
     </>
   ),
   compass: (
@@ -184,6 +190,51 @@ const PATHS: Record<IconName, JSX.Element> = {
       <polyline points="6 10 12 4 18 10" />
     </>
   ),
+  arrowDown: (
+    <>
+      <line x1="12" y1="4" x2="12" y2="20" />
+      <polyline points="6 14 12 20 18 14" />
+    </>
+  ),
+  arrowLeft: (
+    <>
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="11 18 5 12 11 6" />
+    </>
+  ),
+  externalLink: (
+    <>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      <polyline points="15 3 21 3 21 9" />
+      <line x1="10" y1="14" x2="21" y2="3" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  refresh: (
+    <>
+      <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+      <polyline points="21 3 21 8 16 8" />
+      <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+      <polyline points="3 21 3 16 8 16" />
+    </>
+  ),
+  swords: (
+    <>
+      <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+      <line x1="13" y1="19" x2="19" y2="13" />
+      <line x1="16" y1="16" x2="20" y2="20" />
+      <line x1="19" y1="21" x2="21" y2="19" />
+      <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+      <line x1="5" y1="14" x2="9" y2="18" />
+      <line x1="7" y1="17" x2="4" y2="20" />
+      <line x1="3" y1="19" x2="5" y2="21" />
+    </>
+  ),
   menu: (
     <>
       <line x1="4" y1="7" x2="20" y2="7" />
@@ -197,9 +248,14 @@ const PATHS: Record<IconName, JSX.Element> = {
       <path d="M4 21a8 8 0 0 1 16 0" />
     </>
   ),
+  heart: (
+    <>
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+    </>
+  ),
 };
 
-export function Icon({ name, size = 20, strokeWidth = 1.6, className, ...rest }: IconProps) {
+export function Icon({ name, size = 20, strokeWidth = 1.75, className, ...rest }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -221,7 +277,7 @@ export function Icon({ name, size = 20, strokeWidth = 1.6, className, ...rest }:
   );
 }
 
-/** Maps a skill mode id to an icon. Centralized so the popover and chip stay in sync. */
+/** Maps a skill mode id to an icon. Centralized so cards, popover, chip, and bubbles stay in sync. */
 export function modeIcon(id: string): IconName {
   switch (id) {
     case 'auto':
@@ -229,19 +285,11 @@ export function modeIcon(id: string): IconName {
     case 'philosophy-tutor':
       return 'book';
     case 'sophist':
-      return 'think';
+      return 'swords';
     case 'aflatoon':
-      return 'columns';
-    case 'storm-research':
-      return 'flask';
-    case 'tafalsouf-lesson-prep':
-      return 'pen';
+      return 'graduation';
     case 'tawjih-assistant':
       return 'compass';
-    case 'education-ai-agent':
-      return 'map';
-    case 'teach':
-      return 'graduation';
     default:
       return 'sparkles';
   }

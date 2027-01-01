@@ -23,6 +23,7 @@ vi.mock('./lib/api-client', () => ({
     })(),
   ),
   getModels: vi.fn(async () => ({ models: [], error: undefined })),
+  getHealth: vi.fn(async () => ({ ok: true, keyConfigured: true })),
 }));
 
 describe('App send flow', () => {
@@ -39,5 +40,45 @@ describe('App send flow', () => {
 
     expect(await screen.findByText('ما الحقيقة؟')).toBeTruthy();
     expect(await screen.findByText('هذا جواب.')).toBeTruthy();
+  });
+
+  it('switches mode and populates the draft when clicking a mode showcase card', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByText(strings.exampleLabelSophist));
+
+    const textarea = screen.getByPlaceholderText(strings.composerPlaceholder) as HTMLTextAreaElement;
+    expect(textarea.value).toBe(strings.exampleSophist);
+    expect(
+      screen.getByRole('button', {
+        name: `${strings.currentModeTooltip}: ${strings.exampleLabelSophist}`,
+      }),
+    ).toBeTruthy();
+  });
+
+  it('toggles web search directly from the composer and supports undo after clearing chat', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const webBtn = screen.getByRole('button', { name: strings.webSearchInactiveTooltip });
+    expect(webBtn.getAttribute('aria-pressed')).toBe('false');
+    await user.click(webBtn);
+    expect(
+      screen
+        .getByRole('button', { name: strings.webSearchActiveTooltip })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    await user.type(screen.getByPlaceholderText(strings.composerPlaceholder), 'سؤال تجريبي');
+    await user.click(screen.getByRole('button', { name: strings.send }));
+    expect(await screen.findByText('هذا جواب.')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: strings.newChatTooltip }));
+    expect(screen.queryByText('سؤال تجريبي')).toBeNull();
+    expect(screen.getByText(strings.clearUndoToast)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: strings.undoAction }));
+    expect(screen.getByText('سؤال تجريبي')).toBeTruthy();
   });
 });

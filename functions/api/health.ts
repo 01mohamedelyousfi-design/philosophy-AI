@@ -6,7 +6,7 @@ import type { Env } from './_lib/types';
 
 export async function handleHealth(_request: Request, env: Env): Promise<Response> {
   const keyConfigured =
-    typeof env.OPENROUTER_API_KEY === 'string' && env.OPENROUTER_API_KEY.length > 0;
+    typeof env.ALIBABA_API_KEY === 'string' && env.ALIBABA_API_KEY.length > 0;
   return new Response(JSON.stringify({ ok: true, keyConfigured }), {
     status: 200,
     headers: { 'Content-Type': 'application/json; charset=utf-8' },

@@ -1,7 +1,7 @@
 // Typed fetch wrappers for the three backend endpoints.
 //
 // `streamChat` returns an async iterable of normalized stream events; the
-// upstream OpenRouter wire format never reaches the browser (see D6). A
+// upstream Alibaba Bailian wire format never reaches the browser (see D6). A
 // local fake-stream generator replaces the network when VITE_FAKE_STREAM=1,
 // so the UI and component tests run without a key.
 
@@ -35,7 +35,7 @@ export interface ClientDeps {
 }
 
 const FAKE_REPLY =
-  'هذا رد تجريبي من وضع المحاكاة: يعمل حكيم دون اتصال فعلي بخدمة OpenRouter. ' +
+  'هذا رد تجريبي من وضع المحاكاة: يعمل حكيم دون اتصال فعلي بخدمة Alibaba. ' +
   'جرّب إضافة مفتاح حقيقي لتحصل على أجوبة حية.';
 
 async function* readFakeStream(signal?: AbortSignal): AsyncGenerator<StreamEvent> {

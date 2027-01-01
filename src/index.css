@@ -1,53 +1,98 @@
-/* Design tokens + base styles (RTL-first, dark ChatGPT-inspired palette). */
+/* Design tokens + base styles (RTL-first, aligned with mahabatalhikma.app:
+   warm #fcfbf7 cream surface, slate inks, primary teal #0f766e,
+   secondary purple #7c3aed, accent amber #d97706, rose #be123c, Tajawal + Amiri). */
 
 :root {
-  /* Cool near-black, very faint teal undertone. */
-  --paper: #0e1014;
-  --paper-raised: #16191f;
-  --paper-input: #1c1f26;
-  --paper-popover: #1a1d24;
+  /* Surfaces — warm cream paper, crisp white cards, soft slate & warm inputs */
+  --paper: #fcfbf7;
+  --paper-raised: #ffffff;
+  --paper-input: #f8fafc;
+  --paper-warm: #f4f1e8;
+  --paper-popover: #ffffff;
 
-  --ink: #ececf1;
-  --ink-strong: #ffffff;
-  --ink-muted: #9aa0aa;
-  --ink-faint: #6b7280;
+  /* Ink — matches mahabatalhikma.app Tailwind slate hierarchy */
+  --ink: #334155;
+  --ink-strong: #0f172a;
+  --ink-muted: #64748b;
+  --ink-faint: #94a3b8;
 
-  --hairline: #2a2f38;
-  --hairline-strong: #3a4150;
+  /* Hairlines & borders */
+  --hairline: #e2e8f0;
+  --hairline-soft: #f1f5f9;
+  --hairline-strong: #cbd5e1;
 
-  --accent: #10a37f;
-  --accent-hover: #1a7f64;
-  --accent-soft: rgba(16, 163, 127, 0.16);
-  --accent-on: #0a1f18;
+  /* Brand palette matching mahabatalhikma.app */
+  --primary: #0f766e;
+  --primary-dark: #0d5f58;
+  --primary-light: #14b8a6;
+  --teal: var(--primary);
+  --teal-strong: var(--primary-dark);
+  --teal-soft: rgba(15, 118, 110, 0.10);
+  --teal-tint: #f0fdfa;
+  --teal-on: #ffffff;
 
-  --deep-teal: #2b8aa0;
+  --secondary: #7c3aed;
+  --secondary-dark: #5b21b6;
+  --purple: var(--secondary);
+  --purple-strong: var(--secondary-dark);
+  --purple-soft: rgba(124, 58, 237, 0.10);
+  --purple-tint: #faf5ff;
+  --purple-on: #ffffff;
 
-  --danger: #ef4444;
-  --danger-bg: #2a1717;
-  --success: #34d399;
-  --success-bg: #0f2620;
+  --accent-amber: #d97706;
+  --accent-amber-dark: #b45309;
+  --amber: var(--accent-amber);
+  --amber-strong: var(--accent-amber-dark);
+  --amber-soft: rgba(217, 119, 6, 0.10);
+  --amber-tint: #fffbeb;
+  --amber-on: #ffffff;
 
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 22px;
-  --radius-pill: 999px;
+  --rose: #be123c;
+  --rose-strong: #9f1239;
+  --rose-bright: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.10);
+  --rose-tint: #fff1f2;
+  --rose-on: #ffffff;
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-3: 0 20px 50px rgba(0, 0, 0, 0.55);
+  /* Semantic aliases */
+  --accent: var(--primary);
+  --accent-hover: var(--primary-dark);
+  --accent-soft: var(--teal-soft);
+  --accent-on: var(--teal-on);
+  --secondary-soft: var(--purple-soft);
 
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --success: #047857;
+  --success-bg: #ecfdf5;
+
+  /* Radii — generous mahabatalhikma.app card & pill radii */
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Shadows — matching mahabatalhikma.app soft elevation + hover glow */
+  --shadow-1: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-2:
+    0 6px 16px -4px rgba(15, 23, 42, 0.07),
+    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-3:
+    0 18px 36px -10px rgba(15, 23, 42, 0.10),
+    0 4px 10px -2px rgba(15, 23, 42, 0.04);
+  --shadow-4:
+    0 25px 60px -12px rgba(15, 23, 42, 0.16),
+    0 4px 12px rgba(15, 23, 42, 0.05);
+  --shadow-primary: 0 12px 28px -6px rgba(15, 118, 110, 0.28);
+
+  /* Typography */
   --font-ui: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-head: 'Cairo', 'Tajawal', system-ui, sans-serif;
+  --font-head: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Amiri', 'Tajawal', Georgia, serif;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Force dark mode regardless of OS preference — the brand is a dark, focused
-   reading environment. */
-@media (prefers-color-scheme: light) {
-  :root {
-    /* Keep dark; this is a deliberate product choice, not a fallback. */
-  }
+  --ease-card: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -60,27 +105,39 @@ body,
   height: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background-color: var(--paper);
+  color: var(--ink-strong);
   font-family: var(--font-ui);
-  line-height: 1.6;
+  line-height: 1.65;
   direction: rtl;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+
+  /* Mahabat Alhikma signature hero/canvas ambient gradients */
   background-image:
-    radial-gradient(1200px 600px at 100% -10%, rgba(16, 163, 127, 0.05), transparent 60%),
-    radial-gradient(900px 500px at 0% 110%, rgba(43, 138, 160, 0.04), transparent 60%);
+    radial-gradient(ellipse 75% 55% at 85% 10%, rgba(15, 118, 110, 0.10), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 15% 88%, rgba(124, 58, 237, 0.07), transparent 65%),
+    radial-gradient(ellipse 45% 40% at 50% 45%, rgba(217, 119, 6, 0.045), transparent 70%);
   background-attachment: fixed;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-head);
-  line-height: 1.3;
+  line-height: 1.25;
   margin: 0;
+  color: var(--ink-strong);
+  letter-spacing: -0.015em;
 }
 
 button {
@@ -94,20 +151,40 @@ select {
   font-family: inherit;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+a {
+  color: inherit;
 }
 
-/* Custom scrollbars that blend with the dark surface. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Signature Mahabat Alhikma tri-color gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #0f766e 0%, #7c3aed 50%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Signature glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.65);
+}
+
+/* Custom scrollbars blending with warm cream */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-strong) transparent;
 }
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 *::-webkit-scrollbar-thumb {
   background: var(--hairline-strong);
@@ -119,6 +196,9 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {

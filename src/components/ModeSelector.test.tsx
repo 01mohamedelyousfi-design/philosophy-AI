@@ -9,11 +9,11 @@ import { SKILL_MODES } from '../skills/skills';
 import { ModeSelector } from './ModeSelector';
 
 describe('ModeSelector', () => {
-  it('renders 9 cards: auto + 8 skills', () => {
+  it('renders 5 cards: auto + 4 skills', () => {
     const { container } = render(
       <ModeSelector modes={SKILL_MODES} selectedId="auto" onSelect={() => {}} />,
     );
-    expect(container.querySelectorAll('[data-mode-id]')).toHaveLength(9);
+    expect(container.querySelectorAll('[data-mode-id]')).toHaveLength(5);
   });
 
   it('renders the auto card with its Arabic name', () => {
@@ -37,7 +37,7 @@ describe('ModeSelector', () => {
     const user = userEvent.setup();
     render(<ModeSelector modes={SKILL_MODES} selectedId="auto" onSelect={() => {}} />);
     const toggles = screen.getAllByRole('button', { name: strings.details });
-    expect(toggles).toHaveLength(9);
+    expect(toggles).toHaveLength(5);
     await user.click(toggles[0]!);
     expect(screen.getByText(strings.autoHelp)).toBeTruthy();
   });

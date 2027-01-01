@@ -5,6 +5,25 @@ import { handleModels } from '../../functions/api/models';
 const env = {};
 
 describe('handleModels', () => {
+  it('forwards the Authorization header with the sanitized key', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{"data":[]}', { status: 200 }));
+    await handleModels(
+      new Request('http://localhost/api/models'),
+      { ALIBABA_API_KEY: '\uFEFF  sk-ws-test' },
+      { fetchImpl },
+    );
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>)['Authorization']).toBe('Bearer sk-ws-test');
+  });
+
+  it('omits the Authorization header when no key is configured', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{"data":[]}', { status: 200 }));
+    await handleModels(new Request('http://localhost/api/models'), env, { fetchImpl });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    const headers = (init.headers as Record<string, string>) ?? {};
+    expect(headers['Authorization']).toBeUndefined();
+  });
+
   it('trims and sorts the upstream model list by name', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       new Response(

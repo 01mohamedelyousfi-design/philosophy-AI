@@ -1,9 +1,13 @@
-// GET /api/models — proxy OpenRouter's public model list, trimmed and sorted.
+// GET /api/models — proxy Alibaba Bailian's model list, trimmed and sorted.
+//
+// The Alibaba workspace's /models endpoint is auth-gated, so we forward the
+// same `ALIBABA_API_KEY` we use for chat. (OpenRouter's was open; Bailian's
+// isn't, which is why the call previously came back empty.)
 
 import type { PagesFunction } from '@cloudflare/workers-types';
 
 import type { Env } from './_lib/types';
-import { OPENROUTER_MODELS_URL } from './_lib/types';
+import { ALIBABA_MODELS_URL } from './_lib/types';
 
 export interface ModelsDeps {
   fetchImpl?: typeof fetch;
@@ -11,13 +15,17 @@ export interface ModelsDeps {
 
 export async function handleModels(
   _request: Request,
-  _env: Env,
+  env: Env,
   deps: ModelsDeps = {},
 ): Promise<Response> {
   const fetchImpl = deps.fetchImpl ?? fetch;
 
+  const apiKey = env.ALIBABA_API_KEY?.replace(/^[\s\uFEFF\u200B-\u200D\u2060]+/, '');
+  const headers: Record<string, string> = {};
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
   try {
-    const res = await fetchImpl(OPENROUTER_MODELS_URL, { method: 'GET' });
+    const res = await fetchImpl(ALIBABA_MODELS_URL, { method: 'GET', headers });
     if (!res.ok) throw new Error(`upstream ${res.status}`);
     const data: unknown = await res.json();
     return json({ models: normalizeModels(data) });

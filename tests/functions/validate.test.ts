@@ -7,11 +7,7 @@ const registry = new Set([
   'philosophy-tutor',
   'sophist',
   'aflatoon',
-  'storm-research',
-  'education-ai-agent',
-  'tafalsouf-lesson-prep',
   'tawjih-assistant',
-  'teach',
 ]);
 
 const valid = {

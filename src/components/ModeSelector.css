@@ -1,6 +1,7 @@
 /* ModeSelector — kept for the legacy test surface. The PlusMenu is the
-   primary mode picker in the new UI; these styles are dark-themed so the
-   component remains visually consistent if rendered standalone. */
+   primary mode picker in the new UI; these styles mirror the warm paper
+   design tokens so the component stays visually consistent if rendered
+   standalone. */
 
 .mode-selector {
   display: flex;
@@ -12,6 +13,7 @@
   margin: 0;
   font-size: 1.05rem;
   color: var(--ink-strong);
+  font-weight: 800;
 }
 
 .mode-selector__grid {
@@ -24,13 +26,21 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   background: var(--paper-raised);
-  padding: 12px;
-  transition: border-color 140ms var(--ease-out);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-1);
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.mode-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
 }
 
 .mode-card--selected {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.10);
 }
 
 .mode-card__main {
@@ -41,41 +51,44 @@
   width: 100%;
   border: none;
   background: transparent;
-  color: var(--ink);
+  color: var(--ink-strong);
   text-align: start;
   padding: 0;
 }
 
 .mode-card__name {
   font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 0.98rem;
+  font-weight: 800;
+  font-size: 1rem;
   color: var(--ink-strong);
 }
 
 .mode-card__desc {
   font-size: 0.84rem;
   color: var(--ink-muted);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .mode-card__chip {
   font-size: 0.7rem;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--amber-soft);
+  color: var(--amber);
   padding: 2px 8px;
   border-radius: 999px;
   margin-top: 4px;
+  font-weight: 700;
 }
 
 .mode-card__toggle {
   margin-top: 8px;
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--teal);
   font-size: 0.8rem;
+  font-weight: 700;
   padding: 0;
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .mode-card__help {
@@ -84,5 +97,5 @@
   border-top: 1px dashed var(--hairline);
   font-size: 0.82rem;
   color: var(--ink-muted);
-  line-height: 1.5;
+  line-height: 1.55;
 }

@@ -1,11 +1,18 @@
-// OpenRouter client (injected fetch for testability).
+// Alibaba Cloud Bailian (DashScope) client, OpenAI-compatible mode.
 //
 // `chatStream` calls the chat-completions endpoint with the secret key and
 // re-emits a normalized async iterable. Upstream failures (HTTP errors,
 // mid-stream error JSON, network faults) are mapped to readable Arabic
 // messages here so the handler never exposes upstream internals.
+//
+// Bailian supports the OpenAI chat-completions schema directly, so the wire
+// body is the same as before. The differences from OpenRouter are:
+//   - No `HTTP-Referer` / `X-Title` attribution headers.
+//   - Web search is enabled via `enable_search: true` at the top level
+//     (DashScope extension to the OpenAI-compatible schema) instead of
+//     OpenRouter's `plugins: [{ id: 'web' }]`.
 
-import { OPENROUTER_CHAT_URL, X_TITLE } from './types';
+import { ALIBABA_CHAT_URL } from './types';
 import type { ChatStreamEvent, WireMessage } from './types';
 import { parseUpstreamStream } from './sse';
 
@@ -14,19 +21,19 @@ export interface ChatStreamParams {
   model: string;
   messages: WireMessage[];
   webSearch: boolean;
-  referer: string;
   fetchImpl?: typeof fetch;
 }
 
 export const UPSTREAM_ERRORS = {
-  unauthorized: 'مفتاح OpenRouter غير صالح أو منتهي الصلاحية. تحقق من قيمة OPENROUTER_API_KEY (مفتاح key).',
-  payment: 'رصيد OpenRouter غير كافٍ. أضف رصيدًا (credits) إلى حسابك ثم أعد المحاولة.',
-  rateLimited: 'طلبات كثيرة جدًا إلى OpenRouter. أبطئ قليلًا ثم حاول.',
+  unauthorized:
+    'مفتاح Alibaba غير صالح أو منتهي الصلاحية. تحقق من قيمة ALIBABA_API_KEY.',
+  payment: 'رصيد Alibaba غير كافٍ. اشحن حسابك في Bailian ثم أعد المحاولة.',
+  rateLimited: 'طلبات كثيرة جدًا إلى Alibaba. أبطئ قليلًا ثم حاول.',
   modelUnavailable:
-    'النموذج المطلوب غير متاح حاليًا على OpenRouter. اختر نموذجًا آخر من الإعدادات ثم أعد المحاولة.',
-  server: 'تعطل مؤقت في خدمة OpenRouter. حاول لاحقًا.',
-  network: 'تعذر الاتصال بخدمة OpenRouter. تحقق من الشبكة وحاول لاحقًا.',
-  unknown: 'حدث خطأ غير متوقع من خدمة OpenRouter.',
+    'النموذج المطلوب غير متاح على Alibaba Bailian. اختر نموذجًا آخر (مثل qwen-plus أو qwen-max) ثم أعد المحاولة.',
+  server: 'تعطل مؤقت في خدمة Alibaba. حاول لاحقًا.',
+  network: 'تعذر الاتصال بخدمة Alibaba. تحقق من الشبكة وحاول لاحقًا.',
+  unknown: 'حدث خطأ غير متوقع من خدمة Alibaba.',
 } as const;
 
 export type UpstreamStatus = number | 'network' | 'empty';
@@ -36,6 +43,9 @@ export function mapUpstreamError(status: UpstreamStatus): string {
     case 401:
       return UPSTREAM_ERRORS.unauthorized;
     case 402:
+    case 403:
+      // Bailian reports an exhausted free quota / unpaid account as 403
+      // `insufficient_quota` rather than 402.
       return UPSTREAM_ERRORS.payment;
     case 429:
       return UPSTREAM_ERRORS.rateLimited;
@@ -49,16 +59,16 @@ export function mapUpstreamError(status: UpstreamStatus): string {
   }
 }
 
-// OpenRouter signals an unusable model with 400/404 and phrasings like
-// "No endpoints found matching your query" / "not a valid model ID".
+// Bailian surfaces an unusable model with 400 / 404 and phrasings like
+// "model not found", "InvalidParameter: model", or "module not found".
 const MODEL_ERROR_PATTERN =
-  /no endpoints|not a valid model|model (not found|unavailable|does not exist)|no allowed providers|not a valid model id/i;
+  /model not found|invalid model|module not found|model does not exist|unknown model/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Extract the human-readable `error.message` from an OpenRouter error body. */
+/** Extract the human-readable `error.message` from a Bailian error body. */
 export async function extractUpstreamErrorDetail(res: Response): Promise<string | null> {
   try {
     const text = await res.text();
@@ -84,13 +94,13 @@ function errorEvent(status: number, detail: string | null): ChatStreamEvent {
     base = UPSTREAM_ERRORS.modelUnavailable;
   }
   if (detail) {
-    return { type: 'error', message: `${base} (تفاصيل OpenRouter: ${truncate(detail)})` };
+    return { type: 'error', message: `${base} (تفاصيل Alibaba: ${truncate(detail)})` };
   }
   return { type: 'error', message: base };
 }
 
 export async function* chatStream(params: ChatStreamParams): AsyncGenerator<ChatStreamEvent> {
-  const { apiKey, model, messages, webSearch, referer } = params;
+  const { apiKey, model, messages, webSearch } = params;
   const fetchImpl = params.fetchImpl ?? fetch;
 
   const body: Record<string, unknown> = {
@@ -99,18 +109,16 @@ export async function* chatStream(params: ChatStreamParams): AsyncGenerator<Chat
     stream: true,
   };
   if (webSearch) {
-    body.plugins = [{ id: 'web' }];
+    body.enable_search = true;
   }
 
   let res: Response;
   try {
-    res = await fetchImpl(OPENROUTER_CHAT_URL, {
+    res = await fetchImpl(ALIBABA_CHAT_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': referer,
-        'X-Title': X_TITLE,
       },
       body: JSON.stringify(body),
     });

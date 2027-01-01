@@ -61,6 +61,11 @@ function buildSkill(id) {
     promptText,
     cues: Array.isArray(meta.cues) ? meta.cues : [],
     needsWeb: Boolean(meta.needsWeb),
+    // Default true: most skills want the curriculum context. Skills that
+    // deliberately should not (e.g. sophist roleplay, web-driven
+    // tafalsouf-lesson-prep, aflatoon free-form lesson builder) opt out
+    // explicitly in their skill.json.
+    usesRag: meta.usesRag === undefined ? true : Boolean(meta.usesRag),
   };
 }
 
@@ -101,6 +106,9 @@ function buildAll() {
     }
     if (!skill.nameAr || !skill.descriptionAr || !skill.helpAr) {
       throw new Error(`Skill "${skill.id}" is missing Arabic display metadata`);
+    }
+    if (typeof skill.usesRag !== 'boolean') {
+      throw new Error(`Skill "${skill.id}" must have a boolean usesRag flag`);
     }
   }
 

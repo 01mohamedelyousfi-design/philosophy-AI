@@ -1,7 +1,7 @@
-# Copy this file to `.dev.vars` and put your real OpenRouter key inside.
-#   OPENROUTER_API_KEY=sk-or-v1-...
+# Copy this file to `.dev.vars` and put your real Alibaba Bailian (DashScope)
+# API key inside.
+#   ALIBABA_API_KEY=sk-...
 #
 # Optional overrides:
 #   RATE_LIMIT_PER_MIN=20
-#   APP_URL=https://your-project.pages.dev
-OPENROUTER_API_KEY=
+ALIBABA_API_KEY=
